@@ -203,12 +203,12 @@ test('security skips only homepage pagination while expiry still removes all dis
     'active-fixture': 'series: ai-security\nkind: weekly\nissue: 100\nexpires: 99999\ntags: [Security]\ncategories: [Common]',
     'guide-fixture': 'series: ai-security\nkind: guide\nreviewed: 2020-01-01\ntags: [Security]',
     'regular-one': 'tags: [Regular]',
-    'regular-two': 'tags: [Regular]'
+    'regular-two': 'tags: [Regular]\ntoc: false'
   };
   for (const [name, fields] of Object.entries(fixtures)) {
     const day = name === 'regular-one' ? '03' : name === 'regular-two' ? '02' : '01';
-    const headings = ['regular-one', 'guide-fixture'].includes(name)
-      ? '\n\n## 1. Numbered heading\n\n### Child heading\n\n### 1.2 Existing child\n\n## Unnumbered heading\n\n### 401 Unauthorized\n\nDetails.' : '';
+    const headings = ['regular-one', 'regular-two', 'guide-fixture'].includes(name)
+      ? '\n\n## 1. Numbered heading\n\n### Child heading\n\n### 1.2 Existing child\n\n## Unnumbered heading\n\n### 401 Unauthorized\n\n### A **formatted** heading\n\nDetails.' : '';
     fs.writeFileSync(path.join(posts, `${name}.md`),
       `---\ntitle: ${name}\ndate: 2020-01-${day} 09:00:00\n${fields}\n---\nFixture content.${headings}`);
   }
@@ -243,6 +243,9 @@ test('security skips only homepage pagination while expiry still removes all dis
     assert.match(expired, /name="robots" content="noindex"/);
     assert.match(expired, /この号は掲載期間を過ぎています/);
     assert.match(expired, /Fixture content/);
+    const noToc = read('2020/01/02/regular-two/index.html');
+    assert.doesNotMatch(noToc, /class="toc-wrapper"/);
+    assert.match(noToc, /<span class="heading-number">1\.1<\/span> Child heading<\/h3>/);
     for (const route of ['2020/01/03/regular-one/index.html', '2020/01/01/guide-fixture/index.html']) {
       const article = read(route);
       const toc = article.match(/<section class="toc-wrapper">([\s\S]*?)<\/section>/)[1];
@@ -252,7 +255,12 @@ test('security skips only homepage pagination while expiry still removes all dis
       assert.match(toc, /class="toc-number">2\.<\/span> <span class="toc-text">Unnumbered heading<\/span>/);
       assert.match(toc, /class="toc-number">2\.1<\/span> <span class="toc-text">401 Unauthorized<\/span>/);
       assert.match(toc, /class="toc-child"/);
-      const heading = article.match(/<h2 id="([^"]+)"[^>]*>[\s\S]*?1\. Numbered heading<\/h2>/);
+      assert.match(article, /data-numbered-heading>[\s\S]*?<span class="heading-number">1\.<\/span> Numbered heading<\/h2>/);
+      assert.match(article, /<span class="heading-number">1\.1<\/span> Child heading<\/h3>/);
+      assert.match(article, /<span class="heading-number">1\.2<\/span> Existing child<\/h3>/);
+      assert.match(article, /<span class="heading-number">2\.1<\/span> 401 Unauthorized<\/h3>/);
+      assert.match(article, /<span class="heading-number">2\.2<\/span> A <strong>formatted<\/strong> heading<\/h3>/);
+      const heading = article.match(/<h2 id="([^"]+)"[^>]*>[\s\S]*?<span class="heading-number">1\.<\/span> Numbered heading<\/h2>/);
       assert.ok(heading, 'The numbered body heading must be retained');
       assert.ok(toc.includes(`href="#${heading[1]}"`), 'The TOC must still link to the body heading');
     }
