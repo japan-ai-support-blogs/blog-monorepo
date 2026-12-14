@@ -53,10 +53,70 @@ test('feed retains JST publication times and absolute hub URLs', () => {
   const guide = feed.items.find(post => post.id === 'azure-ai-keyless-auth-guide');
   assert.equal(guide.reviewed, '2026-12-13');
   assert.equal(guide.expires, null);
+  const english = feed.items.find(post => post.id === 'azure-ai-keyless-auth-guide-en');
+  assert.equal(english.translationKey, guide.translationKey);
+  assert.equal(english.lang, 'en');
+  assert.equal(english.url, 'https://jpaiblog.github.io/blog/en/2026/12/16/azure-ai-keyless-auth-guide/');
+  assert.equal(english.date, guide.date);
+  assert.equal(english.expires, guide.expires);
   const utcFeed = JSON.parse(execFileSync(process.execPath, ['-e',
     "console.log(JSON.stringify(require('./tools/gen-security-feed').generateSecurityFeed()))"
   ], { cwd: root, env: { ...process.env, TZ: 'UTC' }, encoding: 'utf8' }));
   assert.equal(utcFeed.items.find(post => post.id === weekly.id).date, weekly.date);
+});
+
+test('bilingual banner honors explicit page language, stored preference, schedule and shared dismissal', () => {
+  const feed = generateSecurityFeed();
+  function render(pageLanguage, preference, now = start, dismissed = false) {
+    const nodes = {};
+    const storage = new Map(preference ? [['ai-security-language', preference]] : []);
+    if (dismissed) storage.set('ai-security-dismissed:ai-security-weekly-001', '1');
+    function element() {
+      return {
+        hidden: true, textContent: '', attributes: {}, listeners: {}, children: [],
+        setAttribute(name, value) { this.attributes[name] = value; },
+        getAttribute(name) { return this.attributes[name]; },
+        addEventListener(name, callback) { this.listeners[name] = callback; },
+        appendChild(node) { this.children.push(node); }
+      };
+    }
+    const banner = element();
+    banner.classList = { toggle() {} };
+    banner.querySelector = selector => nodes[selector] || (nodes[selector] = element());
+    const languageLink = element();
+    languageLink.setAttribute('data-security-language', 'en');
+    const toggle = banner.querySelector('[data-security-toggle]');
+    const document = {
+      documentElement: { lang: pageLanguage },
+      getElementById: id => id === 'security-banner' ? banner : { textContent: JSON.stringify(feed) },
+      querySelectorAll: () => [languageLink, toggle],
+      createElement: element
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'themes', 'material-flow', 'security', 'banner.js'), 'utf8'), {
+      document, SecurityRules: rules, Date: { now: () => now },
+      localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+      console
+    });
+    return { banner, nodes, storage, languageLink };
+  }
+  const english = render('en', 'ja');
+  assert.equal(english.banner.hidden, false);
+  assert.equal(english.banner.lang, 'en');
+  assert.equal(english.nodes['[data-security-index]'].href, feed.indexUrls.en);
+  assert.match(english.nodes['[data-security-read]'].href, /\/en\/2026\/12\/16\//);
+  assert.equal(english.nodes['[data-security-read]'].textContent, 'Read latest issue →');
+  assert.match(english.nodes['[data-security-guide]'].children[0].href, /\/en\//);
+  assert.equal(render('', 'en').banner.lang, 'en');
+  assert.equal(render('ja', 'en').banner.lang, 'ja');
+  const scheduled = render('en', null, start - 1);
+  assert.equal(scheduled.banner.hidden, true);
+  scheduled.languageLink.listeners.click();
+  assert.equal(scheduled.storage.get('ai-security-language'), 'en');
+  english.nodes['[data-security-close]'].listeners.click();
+  assert.equal(english.banner.hidden, true);
+  assert.equal(english.storage.get('ai-security-dismissed:ai-security-weekly-001'), '1');
+  assert.equal(render('ja', null, start, true).banner.hidden, true);
+  assert.equal(render('en', null, start + 31 * DAY).banner.hidden, true);
 });
 
 test('shared security manuscripts are staged only into the hub with unchanged filenames', () => {
@@ -199,8 +259,10 @@ test('security skips only homepage pagination while expiry still removes all dis
   const posts = path.join(temporary, 'source', '_posts');
   fs.mkdirSync(posts, { recursive: true });
   const fixtures = {
-    'expired-fixture': 'series: ai-security\nkind: weekly\nissue: 99\nexpires: 1\ntags: [ExpiredOnly, Security]\ncategories: [ExpiredCategory, Common]',
-    'active-fixture': 'series: ai-security\nkind: weekly\nissue: 100\nexpires: 99999\ntags: [Security]\ncategories: [Common]',
+    'expired-fixture': 'series: ai-security\ntranslation_key: expired-fixture\nkind: weekly\nissue: 99\nexpires: 1\ntags: [ExpiredOnly, Security]\ncategories: [ExpiredCategory, Common]',
+    'active-fixture': 'series: ai-security\ntranslation_key: active-fixture\nkind: weekly\nissue: 100\nexpires: 99999\ntags: [Security]\ncategories: [Common]',
+    'active-fixture-en': 'series: ai-security\nlang: en\ntranslation_key: active-fixture\npermalink: en/2020/01/01/active-fixture/\nkind: weekly\nissue: 100\nexpires: 99999',
+    'expired-fixture-en': 'series: ai-security\nlang: en\ntranslation_key: expired-fixture\npermalink: en/2020/01/01/expired-fixture/\nkind: weekly\nissue: 99\nexpires: 1',
     'guide-fixture': 'series: ai-security\nkind: guide\nreviewed: 2020-01-01\ntags: [Security]',
     'regular-one': 'tags: [Regular]',
     'regular-two': 'tags: [Regular]\ntoc: false'
@@ -216,6 +278,10 @@ test('security skips only homepage pagination while expiry still removes all dis
   fs.mkdirSync(catalog);
   fs.copyFileSync(path.join(root, 'content', 'jpaiblog.github.io', '_pages', 'security', 'index.md'),
     path.join(catalog, 'index.md'));
+  const englishCatalog = path.join(temporary, 'source', 'en', 'security');
+  fs.mkdirSync(englishCatalog, { recursive: true });
+  fs.copyFileSync(path.join(root, 'content', 'jpaiblog.github.io', '_pages', 'en', 'security', 'index.md'),
+    path.join(englishCatalog, 'index.md'));
   const config = yaml.load(fs.readFileSync(path.join(root, 'sites', 'jpaiblog', '_config.yml'), 'utf8'));
   config.index_generator.per_page = 1;
   config.security_banner = false;
@@ -277,6 +343,22 @@ test('security skips only homepage pagination while expiry still removes all dis
     assert.match(read('security/index.html'), /active-fixture/);
     assert.match(read('security/index.html'), /guide-fixture/);
     assert.doesNotMatch(read('security/index.html'), /expired-fixture/);
+    assert.doesNotMatch(read('security/index.html').match(/<article[\s\S]*?<\/article>/)[0], /active-fixture-en/);
+    const englishIndex = read('en/security/index.html');
+    assert.match(englishIndex, /<html lang="en">/);
+    assert.match(englishIndex, /Latest issue/);
+    assert.match(englishIndex, /active-fixture-en/);
+    assert.doesNotMatch(englishIndex.match(/<article[\s\S]*?<\/article>/)[0], /href="\/blog\/2020\/01\/01\/active-fixture\//);
+    const englishArticle = read('en/2020/01/01/active-fixture/index.html');
+    assert.match(englishArticle, /Published: /);
+    assert.match(englishArticle, /hreflang="ja" href="https:\/\/jpaiblog.github.io\/blog\/2020\/01\/01\/active-fixture\/"/);
+    assert.match(englishArticle, /hreflang="en" href="https:\/\/jpaiblog.github.io\/blog\/en\/2020\/01\/01\/active-fixture\/"/);
+    assert.match(englishArticle, /data-security-language="en" aria-current="page"/);
+    const expiredEnglish = read('en/2020/01/01/expired-fixture/index.html');
+    assert.match(expiredEnglish, /name="robots" content="noindex"/);
+    assert.match(expiredEnglish, /This issue is no longer current/);
+    assert.match(expiredEnglish, /href="https:\/\/jpaiblog.github.io\/blog\/en\/security\/"/);
+    assert.match(expiredEnglish, /data-security-language="ja"/);
     assert.doesNotMatch(read('2020/01/01/active-fixture/index.html'), /rel="(?:prev|next)"[^>]*title="expired-fixture"/);
     assert.doesNotMatch(read('2020/01/01/guide-fixture/index.html'), /name="robots" content="noindex"/);
     assert.equal(fs.existsSync(path.join(temporary, 'public', 'tags', 'ExpiredOnly')), false);

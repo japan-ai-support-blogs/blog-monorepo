@@ -2,8 +2,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { metadata, indexUrl } = require('../tools/gen-security-feed');
+const { metadata } = require('../tools/gen-security-feed');
 const rules = require('../themes/material-flow/security/rules');
+const { indexUrls, labels, language } = require('../tools/security-i18n');
 
 if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog') {
   const now = Date.now();
@@ -47,18 +48,32 @@ if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog')
   }, 20);
 
   hexo.extend.helper.register('security_expired', isExpired);
-  hexo.extend.helper.register('security_index_url', () => indexUrl);
+  hexo.extend.helper.register('security_index_url', post => indexUrls[language(post)]);
+  hexo.extend.helper.register('security_language', language);
+  hexo.extend.helper.register('security_labels', post => labels[language(post)]);
+  hexo.extend.helper.register('security_languages', post => {
+    if (post.layout === 'security') {
+      return Object.entries(indexUrls).map(([lang, url]) => ({ lang, url }));
+    }
+    if (!isSecurity(post) || !post.translation_key) return [];
+    return allPosts().toArray()
+      .filter(item => item.translation_key === post.translation_key)
+      .map(item => ({ lang: language(item), url: item.permalink }))
+      .sort((a, b) => (a.lang === 'ja' ? 0 : 1) - (b.lang === 'ja' ? 0 : 1));
+  });
   hexo.extend.helper.register('security_navigation', post => {
     const posts = hexo.locals.get('posts').sort('-date').toArray();
     const candidates = isSecurity(post)
-      ? posts.filter(item => isSecurity(item) && item.kind !== 'guide' && rules.published(metadata(item), now))
+      ? posts.filter(item => isSecurity(item) && language(item) === language(post) &&
+        item.kind !== 'guide' && rules.published(metadata(item), now))
       : posts;
     const index = candidates.findIndex(item => item._id === post._id);
     return index < 0 || (isSecurity(post) && post.kind === 'guide')
       ? {} : { prev: candidates[index - 1], next: candidates[index + 1] };
   });
-  hexo.extend.helper.register('security_catalog', () => {
-    const posts = hexo.locals.get('posts').sort('-date').toArray().filter(isSecurity);
+  hexo.extend.helper.register('security_catalog', page => {
+    const posts = hexo.locals.get('posts').sort('-date').toArray()
+      .filter(post => isSecurity(post) && language(post) === language(page));
     // Scheduled posts follow Hexo's future setting for the local layout preview.
     const visible = posts.filter(post => hexo.config.future || rules.published(metadata(post), now));
     const issues = visible.filter(post => post.kind !== 'guide');

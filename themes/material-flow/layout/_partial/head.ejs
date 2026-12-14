@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html<% if (page.series === 'ai-security' || page.layout === 'security') { %> lang="<%= security_language(page) %>"<% } %>>
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -17,7 +17,11 @@
     else if (is_tag())
       title = 'Tag: ' + page.tag;
   %>
-  <title><% if (title) { %><%= title %> | <% } %><%= config.title %></title>
+  <title><% if (title) { %><%= title %> | <% } %><%= config.title %></title><% if (page.series === 'ai-security' || page.layout === 'security') { %>
+    <% security_languages(page).forEach(function(item) { %>
+  <link rel="alternate" hreflang="<%= item.lang %>" href="<%= item.url %>">
+    <% }); %>
+  <% } %>
   <meta name="description" content="<%= config.description %>" /><% if (page.series === 'ai-security' && security_expired(page)) { %><meta name="robots" content="noindex"><% } %>
   <meta name="keywords" content="<%=(config.keywords||[]).join(',') %>" />
   <meta name="HandheldFriendly" content="True" />

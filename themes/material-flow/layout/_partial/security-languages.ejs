@@ -1,0 +1,8 @@
+<% const languages = security_languages(post); %>
+<% if (languages.length > 1) { %>
+<nav class="security-languages" aria-label="<%= security_labels(post).languages %>">
+  <% languages.forEach(function(item) { %>
+    <a href="<%= item.url %>" lang="<%= item.lang %>" hreflang="<%= item.lang %>" data-security-language="<%= item.lang %>"<% if (item.lang === security_language(post)) { %> aria-current="page"<% } %>><%= item.lang === 'en' ? 'English' : '日本語' %></a>
+  <% }); %>
+</nav>
+<% } %>

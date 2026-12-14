@@ -2,6 +2,8 @@
 title: Azure OpenAI / Foundry の「キー認証をやめる」実践ガイド ― disableLocalAuth とマネージド ID への移行手順
 date: 2026-12-16 09:00:00
 series: ai-security
+lang: ja
+translation_key: azure-ai-keyless-auth-guide
 kind: guide
 reviewed: 2026-12-13
 summary: disableLocalAuth とマネージド ID への移行手順

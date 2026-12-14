@@ -8,11 +8,11 @@
     </a>
   </h2>
 	<time>
-	  <%= date(post.date, 'MMM D, YYYY') %>
+	  <%= date(post.date, post.series === 'ai-security' ? 'YYYY-MM-DD' : 'MMM D, YYYY') %>
 	</time>
 	<%- partial('categories',{post:post}) %>
 	</section>
-	<% if (post.series === 'ai-security') { %><%- partial('security-meta', {post: post}) %><% } %><% if(post.toc!==false){ %>
+	<% if (post.series === 'ai-security') { %><%- partial('security-languages', {post: post}) %><%- partial('security-meta', {post: post}) %><% } %><% if(post.toc!==false){ %>
 		<section class="toc-wrapper"><%- numbered_toc(post.content) %></section>
 	<% } %>
 	<section class="article typo">
@@ -27,7 +27,7 @@
 	  </div>
     <% } %>
 		
-	<% if (post.series === 'ai-security') { %><nav class="security-series-links" aria-label="シリーズの一覧"><a href="<%= security_index_url() %>#backnumbers">バックナンバー一覧へ</a><a href="<%= security_index_url() %>#guides">実践ガイド一覧へ</a></nav><% } %><% var navigation = config.site_key === 'jpaiblog' ? security_navigation(post) : post; %><% if(navigation.prev || navigation.next){ %>
+	<% if (post.series === 'ai-security') { %><nav class="security-series-links" aria-label="<%= security_labels(post).list %>"><a href="<%= security_index_url(post) %>#backnumbers"><%= security_labels(post).backLink %></a><a href="<%= security_index_url(post) %>#guides"><%= security_labels(post).guideLink %></a></nav><% } %><% var navigation = config.site_key === 'jpaiblog' ? security_navigation(post) : post; %><% if(navigation.prev || navigation.next){ %>
 		<div class="art-item-footer">
 				<% if(navigation.prev){ %>
 					<span class="art-item-left"><i class="icon icon-chevron-thin-left"></i>prev：<a href="<%=url_for(navigation.prev.path)%>" rel="prev"  title="<%=navigation.prev.title%>">

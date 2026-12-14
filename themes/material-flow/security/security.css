@@ -24,6 +24,9 @@
 .security-meta p { margin: 4px 0; }
 .security-expired { background: #fff5dc; color: #553b00; border-left: 4px solid #8a6200; }
 .security-series-links { margin: 24px 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.security-languages { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 20px; }
+.security-languages a { color: #12547a; text-decoration: underline; }
+.security-languages [aria-current="page"] { color: #333; font-weight: 700; text-decoration: none; }
 @media (max-width: 600px) {
   .security-banner-inner { padding: 14px 16px; gap: 10px; }
   .security-banner-main { flex-basis: calc(100% - 60px); }

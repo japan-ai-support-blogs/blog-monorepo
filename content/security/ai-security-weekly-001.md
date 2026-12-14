@@ -2,6 +2,8 @@
 title: Azure AI セキュリティ情報 第 1 号（2026 年 12 月 7 日～13 日）
 date: 2026-12-16 09:00:00
 series: ai-security
+lang: ja
+translation_key: ai-security-weekly-001
 kind: weekly
 issue: 1
 period: [2026-12-07, 2026-12-13]

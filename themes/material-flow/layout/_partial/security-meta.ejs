@@ -1,14 +1,15 @@
+<% const text = security_labels(post); %>
 <div class="security-meta<%= security_expired(post) ? ' security-expired' : '' %>">
   <% if (security_expired(post)) { %>
-    <p><strong>この号は掲載期間を過ぎています。</strong>内容が古くなっている可能性があります。最新号は<a href="<%= security_index_url() %>">こちら</a>をご覧ください。</p>
+    <p><strong><%= text.expired %></strong> <%= text.expiredDetail %> <a href="<%= security_index_url(post) %>"><%= text.list %></a></p>
   <% } %>
-  <p>公開日：<%= date(post.date, 'YYYY-MM-DD') %></p>
+  <p><%= text.published %><%= date(post.date, 'YYYY-MM-DD') %></p>
   <% if (post.kind === 'guide') { %>
-    <p>実践ガイド（常設）／最終確認日：<%= date(post.reviewed, 'YYYY-MM-DD') %>（6 か月ごとに見直し）</p>
+    <p><%= text.guides %> / <%= text.reviewed %><%= date(post.reviewed, 'YYYY-MM-DD') %> <%= text.reviewCycle %></p>
   <% } else { %>
     <% if (post.period && post.period.length === 2) { %>
-      <p>対象期間：<%= date(post.period[0], 'YYYY-MM-DD') %> ～ <%= date(post.period[1], 'YYYY-MM-DD') %></p>
+      <p><%= text.period %><%= date(post.period[0], 'YYYY-MM-DD') %> – <%= date(post.period[1], 'YYYY-MM-DD') %></p>
     <% } %>
-    <p>この号の内容は公開日時点の情報です。</p>
+    <p><%= text.asOf %></p>
   <% } %>
 </div>

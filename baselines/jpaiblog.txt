@@ -84,6 +84,9 @@ categories/Speech-Services/index.html
 categories/Translator-Text-API/index.html
 categories/セキュリティ/index.html
 content.json
+en/2026/12/16/ai-security-weekly-001/index.html
+en/2026/12/16/azure-ai-keyless-auth-guide/index.html
+en/security/index.html
 favicon/android-chrome-144x144.png
 favicon/apple-touch-icon.png
 favicon/browserconfig.xml
