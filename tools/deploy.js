@@ -4,6 +4,7 @@ const { root, selectSites } = require('./sites');
 const { prepareSite } = require('./prepare-site');
 const { runHexo } = require('./hexo');
 const { generateSecurityFeed } = require('./gen-security-feed');
+const { publishSite } = require('./publish-site');
 
 try {
   generateSecurityFeed();
@@ -22,7 +23,7 @@ try {
       throw new Error(`${siteName}: deployment blocked because public paths changed`);
     }
 
-    runHexo(siteName, 'deploy');
+    publishSite(siteName);
   }
 } catch (error) {
   console.error(error.message);

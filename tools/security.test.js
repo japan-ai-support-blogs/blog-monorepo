@@ -155,6 +155,7 @@ function runCommand(filename, { feedError = false, verificationStatus = 0 } = {}
     './sites': { root, selectSites: args => args },
     './prepare-site': { prepareSite: site => events.push(`${site}:stage`) },
     './hexo': { runHexo: (site, command) => events.push(`${site}:${command}`) },
+    './publish-site': { publishSite: site => events.push(`${site}:publish`) },
     './gen-security-feed': {
       generateSecurityFeed: () => {
         events.push('feed');
@@ -176,14 +177,14 @@ function runCommand(filename, { feedError = false, verificationStatus = 0 } = {}
 test('deploy refreshes feed without a prior build and blocks publishing on validation errors', () => {
   const success = runCommand('deploy.js');
   assert.deepEqual(success.events, ['feed', 'jpaiblog:stage', 'jpaiblog:clean',
-    'jpaiblog:generate', 'verify', 'jpaiblog:deploy']);
+    'jpaiblog:generate', 'verify', 'jpaiblog:publish']);
   assert.deepEqual(success.errors, []);
   const invalidFeed = runCommand('deploy.js', { feedError: true });
   assert.deepEqual(invalidFeed.events, ['feed']);
   assert.equal(invalidFeed.exitCode, 1);
   assert.match(invalidFeed.errors[0], /Invalid security metadata/);
   const invalidUrls = runCommand('deploy.js', { verificationStatus: 1 });
-  assert.equal(invalidUrls.events.includes('jpaiblog:deploy'), false);
+  assert.equal(invalidUrls.events.includes('jpaiblog:publish'), false);
   assert.equal(invalidUrls.exitCode, 1);
 });
 

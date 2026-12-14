@@ -46,7 +46,7 @@
 
 **Blog Repository (`<site>/blog`)**
 
-- `hexo deploy` が生成済み HTML、CSS、JavaScript を配置する公開先
+- `npm run deploy` が生成済み HTML、CSS、JavaScript を配置する公開先
 - 人が直接編集する場所ではない
 - 直接変更しても、次回デプロイで中央リポジトリからの生成物に置き換わる
 
@@ -174,6 +174,12 @@ npm run deploy
 ```
 
 デプロイ処理は公開前に `verify:urls` を実行します。既存の公開パスに増減がある場合は自動的に停止します。
+
+`npm run deploy` は `.build/deploy/<site>/` のサイト別クローンで公開先の履歴を取得し、生成物の更新を通常の Git push で追加します。強制 push や履歴の書き換えは行いません。未コミット変更・未送信コミット・リモートとの競合がある場合は上書きせず停止します。エラー時は該当クローンの状態を確認し、保存済みの作業を破棄しないでください。旧 `.deploy_git/` は使用しません。内部で強制 push する旧プラグインを避けるため、`hexo deploy` は直接実行せず、このコマンドを使用してください。
+
+```powershell
+node --test tools/security.test.js tools/publish-site.test.js
+```
 
 ## Azure AI セキュリティ情報の運用
 
