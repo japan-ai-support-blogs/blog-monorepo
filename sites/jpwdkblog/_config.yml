@@ -4,6 +4,7 @@
 
 # Site
 site_key: jpwdkblog
+security_banner: false
 title: Japan WDK Support Blog
 subtitle: ''
 description: ''

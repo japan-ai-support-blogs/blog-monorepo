@@ -1,0 +1,37 @@
+<% const catalog = security_catalog(); %>
+<article class="post white-box typo security-index">
+  <h1>Azure AI セキュリティ情報</h1>
+  <p class="security-intro">Azure OpenAI・Microsoft Foundry・Azure AI Search・Azure Machine Learning をお使いの方向けのセキュリティ情報です。</p>
+  <% if (catalog.emergency.length) { %>
+  <section aria-labelledby="security-emergency-heading">
+    <h2 id="security-emergency-heading">臨時のお知らせ</h2>
+    <ul><% catalog.emergency.forEach(function(post) { %>
+      <li><a href="<%- url_for(post.path) %>"><%= post.title %></a></li>
+    <% }); %></ul>
+  </section>
+  <% } %>
+  <section aria-labelledby="security-latest-heading">
+    <h2 id="security-latest-heading">最新号</h2>
+    <% if (catalog.latest) { %>
+      <time datetime="<%= date(catalog.latest.date, 'YYYY-MM-DD') %>"><%= date(catalog.latest.date, 'YYYY-MM-DD') %></time>
+      <h3><a href="<%- url_for(catalog.latest.path) %>"><%= catalog.latest.title %></a></h3>
+      <p><%= catalog.latest.summary %></p>
+      <a href="<%- url_for(catalog.latest.path) %>">読む →</a>
+    <% } else { %><p>現在掲載中の定期号はありません。</p><% } %>
+  </section>
+  <section id="guides" aria-labelledby="security-guides-heading">
+    <h2 id="security-guides-heading">実践ガイド（常設）</h2>
+    <ul><% catalog.guides.forEach(function(post) { %>
+      <li><a href="<%- url_for(post.path) %>"><%= post.title %></a>
+        <% if (post.reviewed) { %><p>最終確認日：<%= date(post.reviewed, 'YYYY-MM-DD') %>（6 か月ごとに見直し）</p><% } %>
+      </li>
+    <% }); %></ul>
+  </section>
+  <section id="backnumbers" aria-labelledby="security-backnumbers-heading">
+    <h2 id="security-backnumbers-heading">バックナンバー（過去 3 か月）</h2>
+    <ul><% catalog.issues.forEach(function(post) { %>
+      <li><time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY-MM-DD') %></time><a href="<%- url_for(post.path) %>"><%= post.title %></a></li>
+    <% }); %></ul>
+    <p>掲載から 3 か月（90 日）を過ぎた号は一覧から外しています。最新の情報は <a href="https://msrc.microsoft.com/update-guide/">MSRC のセキュリティ更新プログラム ガイド</a>をご確認ください。</p>
+  </section>
+</article>

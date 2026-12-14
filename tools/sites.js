@@ -1,6 +1,7 @@
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
+const securityContent = 'content/security';
 
 const sites = {
   jpaiblog: {
@@ -45,4 +46,4 @@ function selectSites(args) {
   return requested;
 }
 
-module.exports = { root, sites, selectSites };
+module.exports = { root, sites, selectSites, securityContent };

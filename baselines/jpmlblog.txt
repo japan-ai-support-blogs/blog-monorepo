@@ -86,6 +86,9 @@ page/3/index.html
 post-sitemap.xml
 robots.txt
 search.xml
+security-assets/banner.js
+security-assets/rules.js
+security-assets/security.css
 sitemap.xml
 sitemap.xsl
 style.css

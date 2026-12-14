@@ -1,0 +1,36 @@
+.security-banner[hidden], .security-guide[hidden] { display: none; }
+.security-banner { background: #e8f4fa; color: #183b50; border-bottom: 1px solid #bfd9e7; }
+.security-banner-inner { max-width: 1200px; margin: auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.security-banner-main { flex: 1 1 480px; }
+.security-banner strong { font-size: 17px; line-height: 1.6; }
+.security-summary { margin: 4px 0 0; font-size: 14px; }
+.security-banner nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.security-banner a { color: #12547a; text-decoration: underline; font-weight: 600; }
+.security-banner button { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 4px; padding: 3px 11px; font-size: 24px; cursor: pointer; }
+.security-banner a:focus-visible, .security-banner button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.security-guide { flex-basis: 100%; padding-top: 10px; border-top: 1px solid currentColor; font-size: 14px; }
+.security-emergency { background: #c4262e; color: #fff; }
+.security-emergency a { color: #fff; }
+.security-index { padding: 30px; }
+.security-index h1 { font-size: 28px; line-height: 1.5; }
+.security-index .security-intro { color: #555; line-height: 1.9; }
+.security-index section { margin-top: 28px; padding-top: 18px; border-top: 1px solid #ddd; }
+.security-index h2 { font-size: 22px; }
+.security-index h3 { font-size: 18px; line-height: 1.7; }
+.security-index a, .security-meta a { color: #12547a; text-decoration: underline; }
+.security-index li { margin: 12px 0; line-height: 1.8; }
+.security-index time { color: #555; margin-right: 12px; }
+.security-meta { background: #eef5f8; color: #183b50; padding: 16px 20px; margin: 16px 0; line-height: 1.8; }
+.security-meta p { margin: 4px 0; }
+.security-expired { background: #fff5dc; color: #553b00; border-left: 4px solid #8a6200; }
+.security-series-links { margin: 24px 0; display: flex; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 600px) {
+  .security-banner-inner { padding: 14px 16px; gap: 10px; }
+  .security-banner-main { flex-basis: calc(100% - 60px); }
+  .security-banner strong { font-size: 15px; }
+  .security-summary { display: none; }
+  .security-banner nav { order: 2; flex-basis: 100%; }
+  .security-guide { order: 3; }
+  .security-index { padding: 20px; }
+  .security-index h1 { font-size: 23px; }
+}

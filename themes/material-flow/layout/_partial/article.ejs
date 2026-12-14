@@ -12,8 +12,8 @@
 	</time>
 	<%- partial('categories',{post:post}) %>
 	</section>
-	<% if(post.toc!==false){ %>
-		<section class="toc-wrapper"><%- toc(post.content) %></section>
+	<% if (post.series === 'ai-security') { %><%- partial('security-meta', {post: post}) %><% } %><% if(post.toc!==false){ %>
+		<section class="toc-wrapper"><%- toc(post.content, {list_number: false}) %></section>
 	<% } %>
 	<section class="article typo">
   	<div class="article-entry" itemprop="articleBody">
@@ -27,16 +27,16 @@
 	  </div>
     <% } %>
 		
-	<% if(post.prev || post.next){ %>
+	<% if (post.series === 'ai-security') { %><nav class="security-series-links" aria-label="シリーズの一覧"><a href="<%= security_index_url() %>#backnumbers">バックナンバー一覧へ</a><a href="<%= security_index_url() %>#guides">実践ガイド一覧へ</a></nav><% } %><% var navigation = config.site_key === 'jpaiblog' ? security_navigation(post) : post; %><% if(navigation.prev || navigation.next){ %>
 		<div class="art-item-footer">
-				<% if(post.prev){ %>
-					<span class="art-item-left"><i class="icon icon-chevron-thin-left"></i>prev：<a href="<%=url_for(post.prev.path)%>" rel="prev"  title="<%=post.prev.title%>">
-						<%= post.prev.title %> 
+				<% if(navigation.prev){ %>
+					<span class="art-item-left"><i class="icon icon-chevron-thin-left"></i>prev：<a href="<%=url_for(navigation.prev.path)%>" rel="prev"  title="<%=navigation.prev.title%>">
+						<%= navigation.prev.title + ' ' %>
 					</a></span>
 				<% } %>
-				<% if(post.next){ %>
-					<span class="art-item-right">next：<a href="<%=url_for(post.next.path) %>" rel="next"  title="<%=post.next.title %>">
-						<%=post.next.title  %>
+				<% if(navigation.next){ %>
+					<span class="art-item-right">next：<a href="<%=url_for(navigation.next.path) %>" rel="next"  title="<%=navigation.next.title %>">
+						<%=navigation.next.title  %>
 					</a><i class="icon icon-chevron-thin-right"></i></span>
 				<%} %>
 		</div>

@@ -1,0 +1,17 @@
+<aside id="security-banner" class="security-banner" role="region" aria-label="Azure AI セキュリティ情報" hidden>
+  <div class="security-banner-inner">
+    <div class="security-banner-main">
+      <strong data-security-title></strong>
+      <p class="security-summary" data-security-summary></p>
+    </div>
+    <nav aria-label="セキュリティ情報のリンク">
+      <a data-security-read>最新号を読む →</a>
+      <a href="https://jpaiblog.github.io/blog/security/">一覧</a>
+    </nav>
+    <button type="button" aria-label="閉じる" data-security-close>×</button>
+    <div class="security-guide" data-security-guide hidden></div>
+  </div>
+</aside>
+<script type="application/json" id="security-feed"><%- security_feed_json() %></script>
+<script defer src="<%- url_for('security-assets/rules.js') %>"></script>
+<script defer src="<%- url_for('security-assets/banner.js') %>"></script>

@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { root, sites, selectSites } = require('./sites');
+const { getPostSources } = require('./prepare-site');
 
 function gitStatus(repository) {
   const result = spawnSync('git', ['-C', repository, 'status', '--porcelain'], { encoding: 'utf8' });
@@ -18,7 +19,7 @@ function runGit(repository, args, allowFailure = false) {
   return { status: result.status, output: result.stdout.trim() };
 }
 
-function contentHash(directory) {
+function contentHash(directory, additionalPosts = []) {
   const hash = crypto.createHash('sha256');
   const files = [];
 
@@ -33,6 +34,7 @@ function contentHash(directory) {
   }
 
   visit(directory);
+  for (const post of additionalPosts) files.push({ child: post.source, relative: post.name });
   for (const file of files.sort((left, right) => left.relative.localeCompare(right.relative, 'en'))) {
     hash.update(file.relative);
     hash.update('\0');
@@ -42,7 +44,7 @@ function contentHash(directory) {
   return hash.digest('hex');
 }
 
-function syncDirectory(source, target) {
+function syncDirectory(source, target, additionalPosts) {
   for (const entry of fs.readdirSync(target, { withFileTypes: true })) {
     if (entry.name === '.git') continue;
     fs.rmSync(path.join(target, entry.name), { recursive: true, force: true });
@@ -53,6 +55,9 @@ function syncDirectory(source, target) {
       recursive: true,
       force: true
     });
+  }
+  for (const post of additionalPosts) {
+    fs.copyFileSync(post.source, path.join(target, post.name));
   }
 }
 
@@ -71,6 +76,8 @@ try {
     const site = sites[siteName];
     const source = path.join(root, site.content);
     const target = path.join(targetRoot, site.sourceRepository);
+    const additionalPosts = getPostSources(siteName)
+      .filter(post => path.dirname(post.source) !== source);
 
     if (!fs.existsSync(path.join(target, '.git'))) {
       throw new Error(`Mirror target is not a Git repository: ${target}`);
@@ -92,7 +99,7 @@ try {
       );
     }
 
-    const sourceHash = contentHash(source);
+    const sourceHash = contentHash(source, additionalPosts);
     const targetHash = contentHash(target);
     const state = runGit(target, ['config', '--get', 'blogMonorepo.lastSyncedTree'], true).output;
     if (!state && sourceHash !== targetHash) {
@@ -104,11 +111,11 @@ try {
       );
     }
 
-    return { siteName, source, target, sourceHash };
+    return { siteName, source, target, sourceHash, additionalPosts };
   });
 
-  for (const { siteName, source, target, sourceHash } of mirrors) {
-    syncDirectory(source, target);
+  for (const { siteName, source, target, sourceHash, additionalPosts } of mirrors) {
+    syncDirectory(source, target, additionalPosts);
     runGit(target, ['config', 'blogMonorepo.lastSyncedTree', sourceHash]);
     console.log(`${siteName}: synchronized to ${target}`);
   }

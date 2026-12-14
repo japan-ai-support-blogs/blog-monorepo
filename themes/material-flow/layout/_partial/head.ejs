@@ -18,7 +18,7 @@
       title = 'Tag: ' + page.tag;
   %>
   <title><% if (title) { %><%= title %> | <% } %><%= config.title %></title>
-  <meta name="description" content="<%= config.description %>" />
+  <meta name="description" content="<%= config.description %>" /><% if (page.series === 'ai-security' && security_expired(page)) { %><meta name="robots" content="noindex"><% } %>
   <meta name="keywords" content="<%=(config.keywords||[]).join(',') %>" />
   <meta name="HandheldFriendly" content="True" />
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@
     fb_app_id: theme.fb_app_id}) %>
     
   <link href='https://cdnjs.cloudflare.com/ajax/libs/node-waves/0.7.5/waves.min.css' integrity="sha384-ckDmEDvQUsNyHnS8/myY7d25amEgu2t11KCsKttB2bMX8k5tCj/j7UBLm7fEp7zV" crossorigin="anonymous" rel='stylesheet'>
-  <%- css('style.css') %>
+  <%- css('style.css') %><% if (config.security_banner === true) { %><%- css('security-assets/security.css') %><% } %>
   <script>
     function setLoadingBarProgress(num) {
       document.getElementById('loading-bar').style.width=num+"%";

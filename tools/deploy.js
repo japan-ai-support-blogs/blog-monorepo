@@ -3,8 +3,10 @@ const { spawnSync } = require('child_process');
 const { root, selectSites } = require('./sites');
 const { prepareSite } = require('./prepare-site');
 const { runHexo } = require('./hexo');
+const { generateSecurityFeed } = require('./gen-security-feed');
 
 try {
+  generateSecurityFeed();
   for (const siteName of selectSites(process.argv.slice(2))) {
     console.log(`\n=== Deploying ${siteName} ===`);
     prepareSite(siteName);
