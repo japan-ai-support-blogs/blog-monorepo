@@ -303,7 +303,7 @@ test('security skips only homepage pagination while expiry still removes all dis
       home.match(/<aside class="menu-phone">[\s\S]*?<\/aside>/)[0]
     ]) {
       assert.match(navigation,
-        /<a[^>]*href=['"]https:\/\/jpaiblog\.github\.io\/blog\/security\/['"][^>]*>\s*セキュリティ情報 \(Security Information\)\s*<\/a>/);
+        /<a[^>]*href=['"]https:\/\/jpaiblog\.github\.io\/blog\/security\/['"][^>]*>\s*Security Updates\s*<\/a>/);
     }
     const expired = read('2020/01/01/expired-fixture/index.html');
     assert.match(expired, /name="robots" content="noindex"/);

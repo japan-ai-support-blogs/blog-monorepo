@@ -106,7 +106,7 @@ theme_config:
     - name: Archives
       slug: archives
       url: /archives
-    - name: セキュリティ情報 (Security Information)
+    - name: Security Updates
       slug: security
       url: https://jpaiblog.github.io/blog/security/
   favicon:

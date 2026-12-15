@@ -187,7 +187,7 @@ node --test tools/security.test.js tools/publish-site.test.js
 
 通常のトップ記事カードとそのページ送りにはセキュリティ記事を出さず、3 ブログ共通のバナーと専用一覧から案内します。一覧ページのソースは `content/jpaiblog.github.io/_pages/security/index.md`、公開先は <https://jpaiblog.github.io/blog/security/> です。期限内の記事は、AI ブログのタグ・カテゴリ・アーカイブ・RSS・サイト内検索・サイトマップには引き続き掲載します。
 
-AI・IoT・ML の上部メニューには「セキュリティ情報 (Security Information)」を常設し、スマートフォンではメニュー内から同じ専用一覧へ移動できます。バナーの表示期限・閉じた状態・有効無効の設定には依存しません。サイト別の `theme_config.menu` で設定し、WDK には追加しません。
+AI・IoT・ML の上部メニューには「Security Updates」を常設し、スマートフォンではメニュー内から同じ専用一覧へ移動できます。バナーの表示期限・閉じた状態・有効無効の設定には依存しません。サイト別の `theme_config.menu` で設定し、WDK には追加しません。
 
 ミラー同期時には、`content/security/` の原稿を AI の旧 Base Repository のルートへ合成してコピーし、従来のフラットな構成を維持します。編集元は常に `content/security/` です。通常記事と専用フォルダーに同名の原稿がある場合は、上書きせずエラーにします。
 
