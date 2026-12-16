@@ -81,6 +81,12 @@ test('bilingual banner honors explicit page language, stored preference, schedul
       };
     }
     const banner = element();
+    var bannerBottom = 240;
+    banner.getBoundingClientRect = () => ({ bottom: bannerBottom });
+    const toc = element();
+    toc.style = { setProperty: (name, value) => { toc.attributes[name] = value; } };
+    const windowListeners = {};
+    let resized;
     banner.classList = { toggle() {} };
     banner.querySelector = selector => nodes[selector] || (nodes[selector] = element());
     const languageLink = element();
@@ -88,6 +94,7 @@ test('bilingual banner honors explicit page language, stored preference, schedul
     const toggle = banner.querySelector('[data-security-toggle]');
     const document = {
       documentElement: { lang: pageLanguage },
+      querySelector: () => toc,
       getElementById: id => id === 'security-banner' ? banner : { textContent: JSON.stringify(feed) },
       querySelectorAll: () => [languageLink, toggle],
       createElement: element
@@ -95,13 +102,30 @@ test('bilingual banner honors explicit page language, stored preference, schedul
     vm.runInNewContext(fs.readFileSync(path.join(root, 'themes', 'material-flow', 'security', 'banner.js'), 'utf8'), {
       document, SecurityRules: rules, Date: { now: () => now },
       localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
-      console
+      console,
+      window: { addEventListener: (name, callback) => { windowListeners[name] = callback; } },
+      requestAnimationFrame: callback => callback(),
+      ResizeObserver: function(callback) { resized = callback; this.observe = () => {}; }
     });
-    return { banner, nodes, storage, languageLink };
+    return { banner, nodes, storage, languageLink, toc, windowListeners,
+      setBannerBottom: value => { bannerBottom = value; }, resized };
   }
   const english = render('en', 'ja');
   assert.equal(english.banner.hidden, false);
   assert.equal(english.banner.lang, 'en');
+  assert.equal(english.toc.attributes['--security-toc-top'], '260px');
+  english.setBannerBottom(140);
+  english.windowListeners.scroll();
+  assert.equal(english.toc.attributes['--security-toc-top'], '160px');
+  english.setBannerBottom(-100);
+  english.windowListeners.scroll();
+  assert.equal(english.toc.attributes['--security-toc-top'], '0px');
+  english.setBannerBottom(400);
+  english.windowListeners.resize();
+  assert.equal(english.toc.attributes['--security-toc-top'], '420px');
+  english.setBannerBottom(450);
+  english.resized();
+  assert.equal(english.toc.attributes['--security-toc-top'], '470px');
   assert.equal(english.nodes['[data-security-index]'].href, feed.indexUrls.en);
   assert.match(english.nodes['[data-security-read]'].href, /\/en\/2026\/12\/16\//);
   assert.equal(english.nodes['[data-security-read]'].textContent, 'Read latest issue →');
@@ -114,6 +138,7 @@ test('bilingual banner honors explicit page language, stored preference, schedul
   assert.equal(scheduled.storage.get('ai-security-language'), 'en');
   english.nodes['[data-security-close]'].listeners.click();
   assert.equal(english.banner.hidden, true);
+  assert.equal(english.toc.attributes['--security-toc-top'], '0px');
   assert.equal(english.storage.get('ai-security-dismissed:ai-security-weekly-001'), '1');
   assert.equal(render('ja', null, start, true).banner.hidden, true);
   assert.equal(render('en', null, start + 31 * DAY).banner.hidden, true);

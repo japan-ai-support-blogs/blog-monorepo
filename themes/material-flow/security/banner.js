@@ -65,11 +65,35 @@
   }
   banner.querySelector('[data-security-close]').addEventListener('click', function() {
     banner.hidden = true;
+    updateTocPosition();
     try {
       localStorage.setItem(key, '1');
     } catch (error) {
       console.warn('Security banner: unable to save dismissal preference.', error);
     }
   });
+  var toc = document.querySelector('.toc-wrapper');
+  var positionPending = false;
+  function updateTocPosition() {
+    if (!toc) return;
+    var top = banner.hidden ? 0 : Math.max(0, banner.getBoundingClientRect().bottom + 20);
+    toc.style.setProperty('--security-toc-top', top + 'px');
+  }
+  function scheduleTocPosition() {
+    if (positionPending) return;
+    positionPending = true;
+    requestAnimationFrame(function() {
+      positionPending = false;
+      updateTocPosition();
+    });
+  }
   banner.hidden = false;
+  updateTocPosition();
+  if (toc) {
+    window.addEventListener('scroll', scheduleTocPosition, { passive: true });
+    window.addEventListener('resize', scheduleTocPosition);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(scheduleTocPosition).observe(banner);
+    }
+  }
 }());

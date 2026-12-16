@@ -1,12 +1,12 @@
 .toc-wrapper{
   position:fixed;
-  top: @header-height + @gap * 2;
+  top: ~"max(@{header-height} + 2 * @{gap}, var(--security-toc-top, 0px))";
   right: 50%;
   margin-right: -@container-width/2;
-  transition: all .24s ease-out;
+  transition: transform .24s ease-out;
   // prevent toc is too heigh.
   overflow: auto;
-  max-height: ~"calc(100% - @{header-height} - 2 * @{gap})";
+  max-height: ~"calc(100% - max(@{header-height} + 2 * @{gap}, var(--security-toc-top, 0px)) - @{gap})";
   @media(max-width: @container-width){
     right: 0;
     margin-right:0;
