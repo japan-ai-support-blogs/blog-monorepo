@@ -120,6 +120,7 @@ search.xml
 security-assets/banner.js
 security-assets/rules.js
 security-assets/security.css
+security-sitemap.xml
 security/index.html
 sitemap.xml
 sitemap.xsl

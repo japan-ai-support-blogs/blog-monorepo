@@ -384,6 +384,17 @@ test('security skips only homepage pagination while expiry still removes all dis
     assert.match(expiredEnglish, /This issue is no longer current/);
     assert.match(expiredEnglish, /href="https:\/\/jpaiblog.github.io\/blog\/en\/security\/"/);
     assert.match(expiredEnglish, /data-security-language="ja"/);
+    const securitySitemap = read('security-sitemap.xml');
+    assert.ok(securitySitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+    assert.match(securitySitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+    assert.doesNotMatch(securitySitemap, /xml-stylesheet|lastmod|changefreq|priority|expired-fixture|regular-one|regular-two/);
+    assert.deepEqual([...securitySitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort(), [
+      'https://jpaiblog.github.io/blog/security/',
+      'https://jpaiblog.github.io/blog/en/security/',
+      'https://jpaiblog.github.io/blog/2020/01/01/active-fixture/',
+      'https://jpaiblog.github.io/blog/en/2020/01/01/active-fixture/',
+      'https://jpaiblog.github.io/blog/2020/01/01/guide-fixture/'
+    ].sort());
     assert.doesNotMatch(read('2020/01/01/active-fixture/index.html'), /rel="(?:prev|next)"[^>]*title="expired-fixture"/);
     assert.doesNotMatch(read('2020/01/01/guide-fixture/index.html'), /name="robots" content="noindex"/);
     assert.equal(fs.existsSync(path.join(temporary, 'public', 'tags', 'ExpiredOnly')), false);

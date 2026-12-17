@@ -99,4 +99,19 @@ if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog')
       data: fs.readFileSync(path.join(hexo.theme_dir, 'security', name))
     }));
   });
+
+  hexo.extend.generator.register('security-sitemap', locals => {
+    if (hexo.config.site_key !== 'jpaiblog') return [];
+    const urls = [...Object.values(indexUrls),
+      ...locals.posts.toArray().filter(isSecurity).map(post => post.permalink)];
+    return {
+      path: 'security-sitemap.xml',
+      data: '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        [...new Set(urls)].sort().map(url =>
+          `  <url><loc>${url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</loc></url>`
+        ).join('\n') +
+        '\n</urlset>\n'
+    };
+  });
 }

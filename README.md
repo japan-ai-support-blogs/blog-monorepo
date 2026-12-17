@@ -227,6 +227,8 @@ npm run deploy -- jpmlblog
 
 ### 日本語・英語の切り替え
 
+Google Search Console の取得エラー切り分け用に `/blog/security-sitemap.xml` を出力します。XML 宣言・`urlset`・`loc` のみの最小構成で、日英の専用一覧と掲載期限内のセキュリティ記事（常設ガイドを含む）を列挙します。既存のサイトマップは変更しません。Search Console へ `security-sitemap.xml` を送信して既存サイトマップとの取得結果を比較してください。これは診断用で、Google の取得・インデックス登録を保証するものではありません。
+
 - FQDN は共通の `jpaiblog.github.io` です。日本語一覧は `/blog/security/`、英語一覧は `/blog/en/security/`。日本語の記事 URL は変更しません。
 - 英語原稿も `content/security/` に置き、ファイル名を `<日本語原稿名>-en.md` とします。両言語に同じ `translation_key` と、それぞれ `lang: ja` / `lang: en` を指定します。英語原稿には `permalink: en/YYYY/MM/DD/<日本語記事のslug>/` を明記します（先頭に `/blog/` は付けません）。
 - 翻訳は原稿として管理します。ブラウザー翻訳や外部の翻訳サービスは使いません。公開前に内容をレビューし、元記事を更新した場合は英語版も確認してください。検証結果・コード・対象範囲の意味を翻訳時に変更しないでください。
