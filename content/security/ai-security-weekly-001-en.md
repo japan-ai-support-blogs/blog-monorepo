@@ -93,7 +93,7 @@ Sources: [MSRC: CVE-2026-142748](https://msrc.microsoft.com/update-guide/vulnera
 
 ## Topic 3: Microsoft publishes "AI safety can't wait"
 
-On December 8, Microsoft President Brad Smith published the official blog post "AI safety can't wait" and an accompanying white paper proposing five steps for AI safety. These include mobilizing the broader technology ecosystem to prevent AI misuse, including requiring cloud providers to know customers accessing AI models, and building effective response capabilities for AI incidents.
+On December 8, Microsoft Vice Chair and President Brad Smith published the official blog post "AI safety can't wait" and an accompanying white paper proposing five steps for AI safety. These include mobilizing the broader technology ecosystem to prevent AI misuse, including requiring cloud providers to know customers accessing AI models, and building effective response capabilities for AI incidents.
 
 The direction is that **cloud providers and organizations using AI share responsibility**, alongside companies developing models. For users, protecting our own AI environments against misuse, as discussed in Topics 1 and 2, is part of that effort.
 
