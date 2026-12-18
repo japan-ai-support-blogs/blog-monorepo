@@ -323,6 +323,8 @@ test('security skips only homepage pagination while expiry still removes all dis
     const read = route => fs.readFileSync(path.join(temporary, 'public', route), 'utf8');
     const home = read('index.html');
     assert.doesNotMatch(home, /id="security-banner"/);
+    assert.match(home, /href="\/blog\/atom\.xml" class="social rss"/);
+    assert.match(home, /href="https:\/\/github\.com\/damochiz" class="social github"/);
     for (const navigation of [
       home.match(/<header\b[\s\S]*?<\/header>/)[0],
       home.match(/<aside class="menu-phone">[\s\S]*?<\/aside>/)[0]
