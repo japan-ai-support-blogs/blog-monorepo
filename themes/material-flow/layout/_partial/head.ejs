@@ -35,6 +35,9 @@
   <meta name="msapplication-TileColor" content="#00aba9">
   <meta name="theme-color" content="#ffffff">
   <%- feed_tag(config.feed.path, {title: config.title}) %>
+  <% if (config.site_key === 'jpaiblog' && (page.series === 'ai-security' || page.layout === 'security')) { %>
+  <%- feed_tag(security_feed_url(page), {title: security_labels(page).title}) %>
+  <% } %>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <%- open_graph({
     twitter_id: theme.twitter,

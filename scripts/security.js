@@ -4,7 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const { metadata } = require('../tools/gen-security-feed');
 const rules = require('../themes/material-flow/security/rules');
-const { indexUrls, labels, language } = require('../tools/security-i18n');
+const { indexUrls, feedUrls, labels, language } = require('../tools/security-i18n');
+
+const escapeXml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog') {
   const now = Date.now();
@@ -49,6 +52,7 @@ if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog')
 
   hexo.extend.helper.register('security_expired', isExpired);
   hexo.extend.helper.register('security_index_url', post => indexUrls[language(post)]);
+  hexo.extend.helper.register('security_feed_url', post => feedUrls[language(post)]);
   hexo.extend.helper.register('security_language', language);
   hexo.extend.helper.register('security_labels', post => labels[language(post)]);
   hexo.extend.helper.register('security_languages', post => {
@@ -109,9 +113,44 @@ if (hexo.config.security_banner === true || hexo.config.site_key === 'jpaiblog')
       data: '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         [...new Set(urls)].sort().map(url =>
-          `  <url><loc>${url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</loc></url>`
+          `  <url><loc>${escapeXml(url)}</loc></url>`
         ).join('\n') +
         '\n</urlset>\n'
     };
+  });
+
+  hexo.extend.generator.register('security-atom', locals => {
+    if (hexo.config.site_key !== 'jpaiblog') return [];
+    const posts = locals.posts.sort('-date').toArray().filter(post =>
+      isSecurity(post) && post.draft !== true && !isExpired(post) &&
+      (hexo.config.future || rules.published(metadata(post), now)));
+    return Object.entries(feedUrls).map(([lang, url]) => {
+      const entries = posts.filter(post => language(post) === lang);
+      const updated = entries.length
+        ? new Date(Math.max(...entries.map(post => new Date(post.updated || post.date).getTime())))
+        : new Date(now);
+      return {
+        path: lang === 'en' ? 'en/security/atom.xml' : 'security/atom.xml',
+        data: '<?xml version="1.0" encoding="UTF-8"?>\n' +
+          `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">\n` +
+          `  <title>${escapeXml(labels[lang].title)}</title>\n` +
+          `  <id>${escapeXml(url)}</id>\n` +
+          `  <link href="${escapeXml(url)}" rel="self" type="application/atom+xml"/>\n` +
+          `  <link href="${escapeXml(indexUrls[lang])}" rel="alternate"/>\n` +
+          `  <updated>${updated.toISOString()}</updated>\n` +
+          `  <author><name>${escapeXml(hexo.config.author)}</name></author>\n` +
+          entries.map(post =>
+            '  <entry>\n' +
+            `    <title>${escapeXml(post.title)}</title>\n` +
+            `    <id>${escapeXml(post.permalink)}</id>\n` +
+            `    <link href="${escapeXml(post.permalink)}" rel="alternate"/>\n` +
+            `    <published>${new Date(post.date).toISOString()}</published>\n` +
+            `    <updated>${new Date(post.updated || post.date).toISOString()}</updated>\n` +
+            `    <summary type="text">${escapeXml(post.summary || '')}</summary>\n` +
+            '  </entry>\n'
+          ).join('') +
+          '</feed>\n'
+      };
+    });
   });
 }

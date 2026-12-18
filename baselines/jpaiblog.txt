@@ -86,6 +86,7 @@ categories/セキュリティ/index.html
 content.json
 en/2026/12/16/ai-security-weekly-001/index.html
 en/2026/12/16/azure-ai-keyless-auth-guide/index.html
+en/security/atom.xml
 en/security/index.html
 favicon/android-chrome-144x144.png
 favicon/apple-touch-icon.png
@@ -121,6 +122,7 @@ security-assets/banner.js
 security-assets/rules.js
 security-assets/security.css
 security-sitemap.xml
+security/atom.xml
 security/index.html
 sitemap.xml
 sitemap.xsl

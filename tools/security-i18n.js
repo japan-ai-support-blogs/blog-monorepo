@@ -5,9 +5,14 @@ const indexUrls = {
   en: 'https://jpaiblog.github.io/blog/en/security/'
 };
 
+const feedUrls = Object.fromEntries(
+  Object.entries(indexUrls).map(([lang, url]) => [lang, `${url}atom.xml`])
+);
+
 const labels = {
   ja: {
     title: 'Azure AI セキュリティ情報',
+    subscribe: 'セキュリティ情報を RSS で購読',
     intro: 'Azure OpenAI・Microsoft Foundry・Azure AI Search・Azure Machine Learning をお使いの方向けのセキュリティ情報です。',
     emergency: '臨時のお知らせ', latest: '最新号', guides: '実践ガイド（常設）',
     backnumbers: 'バックナンバー（過去 3 か月）', read: '読む →', readLatest: '最新号を読む →',
@@ -24,6 +29,7 @@ const labels = {
   },
   en: {
     title: 'Azure AI Security Updates',
+    subscribe: 'Subscribe to security updates via RSS',
     intro: 'Security information for users of Azure OpenAI, Microsoft Foundry, Azure AI Search, and Azure Machine Learning.',
     emergency: 'Urgent notices', latest: 'Latest issue', guides: 'Practical guides (permanent)',
     backnumbers: 'Previous issues (past 3 months)', read: 'Read →', readLatest: 'Read latest issue →',
@@ -44,4 +50,4 @@ function language(post) {
   return post && post.lang === 'en' ? 'en' : 'ja';
 }
 
-module.exports = { indexUrls, labels, language };
+module.exports = { indexUrls, feedUrls, labels, language };

@@ -3,6 +3,7 @@
   <%- partial('_partial/security-languages', {post: page}) %>
   <h1><%= text.title %></h1>
   <p class="security-intro"><%= text.intro %></p>
+  <p><a href="<%= security_feed_url(page) %>"><%= text.subscribe %></a></p>
   <% if (catalog.emergency.length) { %>
   <section aria-labelledby="security-emergency-heading">
     <h2 id="security-emergency-heading"><%= text.emergency %></h2>

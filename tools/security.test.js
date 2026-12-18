@@ -285,7 +285,7 @@ test('security skips only homepage pagination while expiry still removes all dis
   fs.mkdirSync(posts, { recursive: true });
   const fixtures = {
     'expired-fixture': 'series: ai-security\ntranslation_key: expired-fixture\nkind: weekly\nissue: 99\nexpires: 1\ntags: [ExpiredOnly, Security]\ncategories: [ExpiredCategory, Common]',
-    'active-fixture': 'series: ai-security\ntranslation_key: active-fixture\nkind: weekly\nissue: 100\nexpires: 99999\ntags: [Security]\ncategories: [Common]',
+    'active-fixture': 'series: ai-security\ntranslation_key: active-fixture\nkind: weekly\nissue: 100\nexpires: 99999\nsummary: "Security & <updates>"\ntags: [Security]\ncategories: [Common]',
     'active-fixture-en': 'series: ai-security\nlang: en\ntranslation_key: active-fixture\npermalink: en/2020/01/01/active-fixture/\nkind: weekly\nissue: 100\nexpires: 99999',
     'expired-fixture-en': 'series: ai-security\nlang: en\ntranslation_key: expired-fixture\npermalink: en/2020/01/01/expired-fixture/\nkind: weekly\nissue: 99\nexpires: 1',
     'guide-fixture': 'series: ai-security\nkind: guide\nreviewed: 2020-01-01\ntags: [Security]',
@@ -329,6 +329,8 @@ test('security skips only homepage pagination while expiry still removes all dis
     ]) {
       assert.match(navigation,
         /<a[^>]*href=['"]https:\/\/jpaiblog\.github\.io\/blog\/security\/['"][^>]*>\s*Security Updates\s*<\/a>/);
+      assert.match(navigation,
+        /<a[^>]*href=['"]\/blog\/atom\.xml['"][^>]*>\s*RSS\s*<\/a>/);
     }
     const expired = read('2020/01/01/expired-fixture/index.html');
     assert.match(expired, /name="robots" content="noindex"/);
@@ -373,6 +375,53 @@ test('security skips only homepage pagination while expiry still removes all dis
     assert.match(englishIndex, /<html lang="en">/);
     assert.match(englishIndex, /Latest issue/);
     assert.match(englishIndex, /active-fixture-en/);
+    for (const [route, lang, expected] of [
+      ['security/atom.xml', 'ja', ['active-fixture', 'guide-fixture']],
+      ['en/security/atom.xml', 'en', ['active-fixture-en']]
+    ]) {
+      const atom = read(route);
+      assert.match(atom, new RegExp(`xml:lang="${lang}"`));
+      assert.ok(atom.includes(`<id>https://jpaiblog.github.io/blog/${route}</id>`));
+      const ids = [...atom.matchAll(/<entry>[\s\S]*?<id>([^<]+)<\/id>/g)].map(match => match[1]);
+      assert.deepEqual(ids.sort(), expected.map(name => name.endsWith('-en')
+        ? 'https://jpaiblog.github.io/blog/en/2020/01/01/active-fixture/'
+        : `https://jpaiblog.github.io/blog/2020/01/01/${name}/`).sort());
+      assert.doesNotMatch(atom, /expired-fixture|regular-one|regular-two/);
+      const index = read(route.replace('atom.xml', 'index.html'));
+      assert.ok(index.includes(`href="https://jpaiblog.github.io/blog/${route}"`));
+      assert.match(index, /rel="alternate"[^>]*type="application\/atom\+xml"/);
+      assert.match(index, /(?:セキュリティ情報を RSS で購読|Subscribe to security updates via RSS)/);
+    }
+    assert.match(read('security/atom.xml'), /Security &amp; &lt;updates&gt;/);
+    const emptyFeeds = await hexo.extend.generator.get('security-atom').call(hexo, {
+      posts: hexo.locals.get('posts').filter(() => false)
+    });
+    assert.equal(emptyFeeds.length, 2);
+    for (const atom of emptyFeeds) {
+      assert.match(atom.data, /<updated>\d{4}-\d{2}-\d{2}T[^<]+<\/updated>/);
+      assert.doesNotMatch(atom.data, /<entry>/);
+    }
+    const active = hexo.locals.get('posts').toArray().find(post => post.title === 'active-fixture');
+    const feedPosts = Array.from({ length: 21 }, (_, index) => ({
+      series: active.series, kind: active.kind, issue: active.issue, expires: active.expires,
+      date: active.date, updated: active.updated, title: `Issue ${index}`,
+      permalink: `https://jpaiblog.github.io/blog/issue-${index}/`
+    }));
+    feedPosts.push({ ...feedPosts[0], draft: true }, {
+      ...feedPosts[0], date: new Date('2999-01-01T00:00:00Z'),
+      permalink: 'https://jpaiblog.github.io/blog/scheduled/'
+    });
+    const generate = () => hexo.extend.generator.get('security-atom').call(hexo, {
+      posts: { sort: () => ({ toArray: () => feedPosts }) }
+    });
+    hexo.config.future = false;
+    const publishedFeeds = await generate();
+    assert.equal([...publishedFeeds[0].data.matchAll(/<entry>/g)].length, 21);
+    assert.doesNotMatch(publishedFeeds[0].data, /\/scheduled\//);
+    hexo.config.future = true;
+    const scheduledFeeds = await generate();
+    assert.equal([...scheduledFeeds[0].data.matchAll(/<entry>/g)].length, 22);
+    assert.match(scheduledFeeds[0].data, /\/scheduled\//);
     assert.doesNotMatch(englishIndex.match(/<article[\s\S]*?<\/article>/)[0], /href="\/blog\/2020\/01\/01\/active-fixture\//);
     const englishArticle = read('en/2020/01/01/active-fixture/index.html');
     assert.match(englishArticle, /Published: /);

@@ -107,6 +107,9 @@ theme_config:
     - name: Archives
       slug: archives
       url: /archives
+    - name: RSS
+      slug: rss
+      url: /atom.xml
     - name: Security Updates
       slug: security
       url: https://jpaiblog.github.io/blog/security/
