@@ -35,9 +35,6 @@ menu:
   - name: Archives
     slug: archives
     url: /archives
-  - name: RSS
-    slug: rss
-    url: /atom.xml
 
 # widgets
 widgets:
