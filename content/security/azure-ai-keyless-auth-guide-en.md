@@ -428,7 +428,7 @@ Sources: [Microsoft Learn: Entra ID authentication and troubleshooting](https://
 - Review network and tag impacts before running remediation policies.
 - If immediate migration is not possible, rotate keys regularly while planning the transition.
 
-Next, we plan to cover document-level access control in Azure AI Search to reduce data leakage risks in RAG solutions.
+Next, we plan to cover how to establish guardrails for AI resources with Azure Policy.
 
 ---
 
